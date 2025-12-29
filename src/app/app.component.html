@@ -1,0 +1,113 @@
+<!--
+  Angular Reactive Form Template
+
+  Key Directives Used:
+  1. [formGroup]="myForm" - Binds the form element to the FormGroup in component
+  2. formControlName="name" - Binds input to a specific FormControl within the FormGroup
+  3. (ngSubmit)="submitForm()" - Handles form submission event
+  4. [disabled]="!myForm.valid" - Disables button when form is invalid
+
+  Note: Unlike template-driven forms that use [(ngModel)],
+  reactive forms use formControlName to bind to FormControl instances
+-->
+
+<div class="form-container">
+  <h2>User Registration</h2>
+
+  <!-- Main Form - Bound to FormGroup -->
+  <form [formGroup]="myForm" (ngSubmit)="submitForm()">
+
+    <!-- Name Field -->
+    <div class="form-group">
+      <label for="name">Name</label>
+      <!--
+        formControlName binds this input to the 'name' FormControl
+        The FormControl was created in component with Validators.required
+      -->
+      <input
+        type="text"
+        id="name"
+        formControlName="name"
+        placeholder="Enter your name"
+        [class.ng-invalid]="hasError('name', 'required')"
+      >
+      <!-- Error message shown when name is required but empty -->
+      <div class="error-message" *ngIf="hasError('name', 'required')">
+        Name is required
+      </div>
+    </div>
+
+    <!-- Email Field -->
+    <div class="form-group">
+      <label for="email">Email</label>
+      <!--
+        Email field has two validators: required and email
+        formControlName binds to the 'email' FormControl
+      -->
+      <input
+        type="email"
+        id="email"
+        formControlName="email"
+        placeholder="Enter your email"
+        [class.ng-invalid]="hasError('email', 'required') || hasError('email', 'email')"
+      >
+      <!-- Error for empty email -->
+      <div class="error-message" *ngIf="hasError('email', 'required')">
+        Email is required
+      </div>
+      <!-- Error for invalid email format -->
+      <div class="error-message" *ngIf="hasError('email', 'email') && !hasError('email', 'required')">
+        Please enter a valid email address
+      </div>
+    </div>
+
+    <!-- Submit Button -->
+    <!--
+      Button is disabled when form is not valid
+      myForm.valid returns true only when ALL form controls pass validation
+    -->
+    <button
+      type="submit"
+      class="submit-btn"
+      [disabled]="!myForm.valid"
+    >
+      Submit
+    </button>
+
+  </form>
+
+  <!-- Success Message - Shown after form submission -->
+  <div class="success-message" *ngIf="formSubmitted && submittedData">
+    <strong>Form Submitted Successfully!</strong>
+    <p>Name: {{ submittedData.name }}</p>
+    <p>Email: {{ submittedData.email }}</p>
+    <button type="button" class="submit-btn" (click)="resetForm()" style="margin-top: 15px; background: #2ecc71;">
+      Submit Another
+    </button>
+  </div>
+
+  <!-- Form Status Panel - Shows real-time form state -->
+  <div class="form-status" *ngIf="!formSubmitted">
+    <h4>Form Status (Debug Info)</h4>
+    <p>
+      Form Valid:
+      <span [class]="myForm.valid ? 'status-valid' : 'status-invalid'">
+        {{ myForm.valid }}
+      </span>
+    </p>
+    <p>
+      Name Valid:
+      <span [class]="myForm.get('name')?.valid ? 'status-valid' : 'status-invalid'">
+        {{ myForm.get('name')?.valid }}
+      </span>
+    </p>
+    <p>
+      Email Valid:
+      <span [class]="myForm.get('email')?.valid ? 'status-valid' : 'status-invalid'">
+        {{ myForm.get('email')?.valid }}
+      </span>
+    </p>
+    <p>Form Value: {{ myForm.value | json }}</p>
+  </div>
+
+</div>
